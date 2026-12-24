@@ -19,13 +19,14 @@ public:
                     int row=u+i;
                     int col=v+j;
                     if(row==n-1&& col==m-1)return distance+1;
-                    if(row>=0&&col>=0&& row<n&&col<m &&distance+1<box[row][col] &&grid[row][col]==0){
+                    if(row>=0&&col>=0&& row<n&&col<m &&grid[row][col]==0){
+                        grid[row][col]=1;
                         box[row][col]=1+distance;
                         q.push({box[row][col],{row,col}});
                     }
                 }
             }
         }
-        return box[n-1][m-1]==1e9? -1:box[n-1][m-1];
+        return -1;
     }
 };
