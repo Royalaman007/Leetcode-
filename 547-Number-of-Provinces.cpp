@@ -1,33 +1,54 @@
-class Solution {
+class disjoint {
+    vector<int> size, parent;
+    
+
 public:
-    void dfs(vector<int>adj[],int node,vector<int>& vis){
-        vis[node]=1;
-        for(auto it:adj[node]){
-            if(!vis[it]){
-                dfs(adj,it,vis);
-            }
+    disjoint(int n) {
+        size.resize(n, 1);
+        parent.resize(n);
+
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
         }
     }
-    int findCircleNum(vector<vector<int>>& isc) {
-        int n=isc.size();
-        vector<int>adj[n+1];
-        
-        for(int i=0;i<n;i++){
-            for(int j=0;j<n;j++){
-                if(isc[i][j]==1 && i!=j){
-                    adj[i].push_back(j);
 
+    int findupar(int u) {
+        if (parent[u] == u) return u;
+        return parent[u] = findupar(parent[u]);
+    }
+
+    void unionbysize(int u, int v) {
+        u = findupar(u);
+        v = findupar(v);
+
+        if (u == v) return;
+
+        if (size[u] > size[v]) {
+            parent[v] = u;
+            size[u] += size[v];
+        }
+        else {
+            parent[u] = v;
+            size[v] += size[u];
+        }
+    }
+
+};
+
+class Solution {
+public:
+    int findCircleNum(vector<vector<int>>& isc) {
+        disjoint ds(isc.size());int ans=0;
+        for(int i=0;i<isc.size();i++){
+            for(int j=0;j<isc.size();j++){
+                if(i!=j&& isc[i][j]==1&& ds.findupar(i)!=ds.findupar(j)){
+                    ds.unionbysize(i,j);
                 }
             }
         }
-
-        vector<int>vis(n+1,0);int count=0;
-        for(int i=0;i<n;i++){
-            if(!vis[i]){
-                count++;
-                dfs(adj,i,vis);
-            }
+        for(int i=0;i<isc.size();i++){
+            if(i==ds.findupar(i))ans++;
         }
-        return count;
+        return ans;
     }
 };
